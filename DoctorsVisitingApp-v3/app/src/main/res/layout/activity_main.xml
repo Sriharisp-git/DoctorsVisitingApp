@@ -104,7 +104,8 @@
                                     android:id="@+id/etDoctorName"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:inputType="textCapWords" />
+                                    android:inputType="textCapWords"
+                                    android:textColor="#18221D" />
                             </com.google.android.material.textfield.TextInputLayout>
 
                             <com.google.android.material.textfield.TextInputLayout
@@ -117,7 +118,8 @@
                                     android:id="@+id/etVisitNotes"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:inputType="textCapSentences" />
+                                    android:inputType="textCapSentences"
+                                    android:textColor="#18221D" />
                             </com.google.android.material.textfield.TextInputLayout>
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
@@ -170,6 +172,7 @@
                             android:layout_height="52dp"
                             android:layout_weight="1"
                             android:text="Capture &amp; WhatsApp"
+                            android:textColor="#FFFFFF"
                             app:backgroundTint="#0B3B2E"
                             app:cornerRadius="12dp" />
 
@@ -180,6 +183,7 @@
                             android:layout_marginStart="8dp"
                             android:layout_weight="1"
                             android:text="WA Business"
+                            android:textColor="#FFFFFF"
                             app:backgroundTint="#1E6F5C"
                             app:cornerRadius="12dp" />
                     </LinearLayout>
@@ -220,7 +224,8 @@
                                 <com.google.android.material.textfield.TextInputEditText
                                     android:id="@+id/etDirName"
                                     android:layout_width="match_parent"
-                                    android:layout_height="wrap_content" />
+                                    android:layout_height="wrap_content"
+                                    android:textColor="#18221D" />
                             </com.google.android.material.textfield.TextInputLayout>
 
                             <com.google.android.material.textfield.TextInputLayout
@@ -233,7 +238,8 @@
                                     android:id="@+id/etDirPhone"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:inputType="phone" />
+                                    android:inputType="phone"
+                                    android:textColor="#18221D" />
                             </com.google.android.material.textfield.TextInputLayout>
 
                             <com.google.android.material.textfield.TextInputLayout
@@ -245,7 +251,8 @@
                                 <com.google.android.material.textfield.TextInputEditText
                                     android:id="@+id/etDirLocation"
                                     android:layout_width="match_parent"
-                                    android:layout_height="wrap_content" />
+                                    android:layout_height="wrap_content"
+                                    android:textColor="#18221D" />
                             </com.google.android.material.textfield.TextInputLayout>
 
                             <LinearLayout
@@ -260,7 +267,8 @@
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
                                     android:layout_weight="1"
-                                    android:text="Use My GPS" />
+                                    android:text="Use My GPS"
+                                    android:textColor="#0B3B2E" />
 
                                 <com.google.android.material.button.MaterialButton
                                     android:id="@+id/btnSaveDir"
@@ -269,6 +277,7 @@
                                     android:layout_marginStart="8dp"
                                     android:layout_weight="1"
                                     android:text="Save Entry"
+                                    android:textColor="#FFFFFF"
                                     app:backgroundTint="#0B3B2E" />
                             </LinearLayout>
                         </LinearLayout>
@@ -296,7 +305,8 @@
                                 <com.google.android.material.textfield.TextInputEditText
                                     android:id="@+id/etDirSearch"
                                     android:layout_width="match_parent"
-                                    android:layout_height="wrap_content" />
+                                    android:layout_height="wrap_content"
+                                    android:textColor="#18221D" />
                             </com.google.android.material.textfield.TextInputLayout>
 
                             <LinearLayout
@@ -311,6 +321,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_weight="1"
                                     android:text="Share to WhatsApp"
+                                    android:textColor="#FFFFFF"
                                     app:backgroundTint="#1E6F5C" />
 
                                 <com.google.android.material.button.MaterialButton
@@ -319,7 +330,8 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="8dp"
-                                    android:text="Clear" />
+                                    android:text="Clear"
+                                    android:textColor="#0B3B2E" />
                             </LinearLayout>
 
                             <TextView
@@ -368,7 +380,8 @@
                                 <com.google.android.material.textfield.TextInputEditText
                                     android:id="@+id/etPlanDate"
                                     android:layout_width="match_parent"
-                                    android:layout_height="wrap_content" />
+                                    android:layout_height="wrap_content"
+                                    android:textColor="#18221D" />
                             </com.google.android.material.textfield.TextInputLayout>
 
                             <com.google.android.material.textfield.TextInputLayout
@@ -382,7 +395,8 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="140dp"
                                     android:gravity="top"
-                                    android:inputType="textMultiLine" />
+                                    android:inputType="textMultiLine"
+                                    android:textColor="#18221D" />
                             </com.google.android.material.textfield.TextInputLayout>
 
                             <LinearLayout
@@ -397,6 +411,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_weight="1"
                                     android:text="Save Plan"
+                                    android:textColor="#FFFFFF"
                                     app:backgroundTint="#0B3B2E" />
 
                                 <com.google.android.material.button.MaterialButton
@@ -406,6 +421,7 @@
                                     android:layout_marginStart="8dp"
                                     android:layout_weight="1"
                                     android:text="Share to WA"
+                                    android:textColor="#FFFFFF"
                                     app:backgroundTint="#1E6F5C" />
                             </LinearLayout>
                         </LinearLayout>
@@ -461,6 +477,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_weight="1"
                                     android:text="Daily Report"
+                                    android:textColor="#FFFFFF"
                                     app:backgroundTint="#0B3B2E" />
 
                                 <com.google.android.material.button.MaterialButton
@@ -470,6 +487,7 @@
                                     android:layout_marginStart="8dp"
                                     android:layout_weight="1"
                                     android:text="Weekly Report"
+                                    android:textColor="#FFFFFF"
                                     app:backgroundTint="#1E6F5C" />
                             </LinearLayout>
 
@@ -502,6 +520,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:text="Pick &amp; Share Visiting Card (WA)"
+                                android:textColor="#FFFFFF"
                                 app:backgroundTint="#0B3B2E" />
 
                             <com.google.android.material.textfield.TextInputLayout
@@ -515,7 +534,8 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="90dp"
                                     android:gravity="top"
-                                    android:inputType="textMultiLine" />
+                                    android:inputType="textMultiLine"
+                                    android:textColor="#18221D" />
                             </com.google.android.material.textfield.TextInputLayout>
 
                             <com.google.android.material.button.MaterialButton
@@ -524,6 +544,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="8dp"
                                 android:text="Share Camp Notice + Poster (WA)"
+                                android:textColor="#FFFFFF"
                                 app:backgroundTint="#1E6F5C" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
@@ -538,17 +559,8 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:background="#FFFFFF"
-        app:menu="@menu/bottom_nav_menu" />
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
-
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNav"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:background="#FFFFFF"
         app:itemActiveIndicatorStyle="@style/Widget.Material3.BottomNavigationView.ActiveIndicator"
         app:itemIconTint="@color/bottom_nav_colors"
         app:itemTextColor="@color/bottom_nav_colors"
         app:menu="@menu/bottom_nav_menu" />
-
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
