@@ -196,8 +196,7 @@ class MainActivity : AppCompatActivity() {
             val cat = categories[spCategory.selectedItemPosition]
             val listText = getPrefs().getString("dir_$cat", "") ?: ""
             if (listText.isBlank()) Toast.makeText(this, "No $cat entries yet", Toast.LENGTH_SHORT).show()
-            else shareTextToWhatsApp("*$cat Details*
-$listText", "com.whatsapp")
+            else shareTextToWhatsApp("*$cat Details*\n$listText", "com.whatsapp")
         }
 
         findViewById<MaterialButton>(R.id.btnSavePlan).setOnClickListener { savePlan() }
@@ -207,8 +206,7 @@ $listText", "com.whatsapp")
                 getPrefs().getString("saved_plans", "") ?: ""
             }
             if (text.isBlank()) Toast.makeText(this, "No plan to share", Toast.LENGTH_SHORT).show()
-            else shareTextToWhatsApp("*Visiting Plan ($dateVal)*
-$text", "com.whatsapp")
+            else shareTextToWhatsApp("*Visiting Plan ($dateVal)*\n$text", "com.whatsapp")
         }
 
         findViewById<MaterialButton>(R.id.btnShareDailyReport).setOnClickListener {
@@ -333,8 +331,7 @@ $text", "com.whatsapp")
         val notes = etVisitNotes.text.toString().trim()
         val entry = "$dayKey | $timeStr | $title | $currentAddress" + (if (notes.isNotEmpty()) " | $notes" else "")
         val existing = getPrefs().getString("visit_logs", "") ?: ""
-        getPrefs().edit().putString("visit_logs", "$entry
-$existing").apply()
+        getPrefs().edit().putString("visit_logs", "$entry\n$existing").apply()
     }
 
     private fun updateTodayCounter() {
@@ -349,39 +346,108 @@ $existing").apply()
         val mutable = original.copy(Bitmap.Config.ARGB_8888, true)
         val canvas = Canvas(mutable)
 
-        val barHeight = (mutable.height * 0.21f).toInt().coerceAtLeast(190)
-        val barTop = mutable.height - barHeight
-        canvas.drawRect(0f, barTop.toFloat(), mutable.width.toFloat(), mutable.height.toFloat(),
-            Paint().apply { color = Color.parseColor("#D90B3B2E") })
+        val w = mutable.width.toFloat()
+        val h = mutable.height.toFloat()
 
-        val mapBmp = Bitmap.createBitmap(mapView.width.coerceAtLeast(1), mapView.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        val barHeight = (w * 0.28f).coerceIn(260f, h * 0.30f)
+        val barTop = h - barHeight
+
+        canvas.drawRect(
+            0f,
+            barTop,
+            w,
+            h,
+            Paint().apply { color = Color.parseColor("#E60B3B2E") }
+        )
+
+        val mapBmp = Bitmap.createBitmap(
+            mapView.width.coerceAtLeast(1),
+            mapView.height.coerceAtLeast(1),
+            Bitmap.Config.ARGB_8888
+        )
         mapView.draw(Canvas(mapBmp))
-        val thumbSize = (barHeight * 0.78f).toInt()
+        val pad = (w * 0.025f).coerceAtLeast(24f)
+        val thumbSize = (barHeight - pad * 2f).coerceAtLeast(140f).toInt()
         val scaledMap = Bitmap.createScaledBitmap(mapBmp, thumbSize, thumbSize, true)
-        val pad = 22f
         canvas.drawBitmap(scaledMap, pad, barTop + (barHeight - thumbSize) / 2f, null)
 
-        val textPaint = Paint().apply {
-            color = Color.WHITE
-            textSize = (barHeight * 0.16f).coerceIn(26f, 46f)
-            isAntiAlias = true
-            isFakeBoldText = true
-        }
+        val textX = pad + thumbSize + pad
+        val maxTextWidth = (w - textX - pad).coerceAtLeast(200f)
+
         val title = etDoctorName.text.toString().ifBlank { "Doctor Visit" }
         val timeStr = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(Date())
         val loc = currentLocation
-        val coordText = if (loc != null) String.format(Locale.US, "%.5f, %.5f (±%.0fm)", loc.latitude, loc.longitude, loc.accuracy) else "GPS not fixed"
+        val coordText = if (loc != null) {
+            String.format(Locale.US, "%.5f, %.5f (±%.0fm)", loc.latitude, loc.longitude, loc.accuracy)
+        } else {
+            "GPS not fixed"
+        }
 
-        val textX = pad + thumbSize + 24f
-        canvas.drawText(title, textX, barTop + 48f, textPaint)
-        textPaint.isFakeBoldText = false
-        textPaint.textSize *= 0.74f
-        canvas.drawText(currentAddress.take(58), textX, barTop + 94f, textPaint)
-        canvas.drawText("$coordText | $timeStr", textX, barTop + 136f, textPaint)
+        val titlePaint = Paint().apply {
+            color = Color.WHITE
+            textSize = (w * 0.048f).coerceIn(42f, 92f)
+            isAntiAlias = true
+            isFakeBoldText = true
+        }
+        val addrPaint = Paint().apply {
+            color = Color.parseColor("#E8F5EE")
+            textSize = (w * 0.034f).coerceIn(32f, 66f)
+            isAntiAlias = true
+        }
+        val metaPaint = Paint().apply {
+            color = Color.parseColor("#C8E6D8")
+            textSize = (w * 0.031f).coerceIn(30f, 60f)
+            isAntiAlias = true
+        }
+
+        val addrLines = wrapText(currentAddress, addrPaint, maxTextWidth, maxLines = 2)
+
+        var y = barTop + titlePaint.textSize + (pad * 0.4f)
+        canvas.drawText(ellipsizeText(title, titlePaint, maxTextWidth), textX, y, titlePaint)
+
+        for (line in addrLines) {
+            y += addrPaint.textSize * 1.25f
+            canvas.drawText(line, textX, y, addrPaint)
+        }
+
+        y += metaPaint.textSize * 1.35f
+        canvas.drawText(ellipsizeText("$coordText | $timeStr", metaPaint, maxTextWidth), textX, y, metaPaint)
 
         val outFile = File(shareDir, "visit_${System.currentTimeMillis()}.jpg")
         FileOutputStream(outFile).use { mutable.compress(Bitmap.CompressFormat.JPEG, 92, it) }
         return outFile
+    }
+
+    private fun ellipsizeText(text: String, paint: Paint, maxWidth: Float): String {
+        if (paint.measureText(text) <= maxWidth) return text
+        var end = text.length
+        while (end > 0 && paint.measureText(text.substring(0, end) + "...") > maxWidth) {
+            end--
+        }
+        return if (end > 0) text.substring(0, end) + "..." else ""
+    }
+
+    private fun wrapText(text: String, paint: Paint, maxWidth: Float, maxLines: Int): List<String> {
+        val words = text.split(" ")
+        val lines = mutableListOf<String>()
+        var current = ""
+        for (word in words) {
+            val candidate = if (current.isEmpty()) word else "$current $word"
+            if (paint.measureText(candidate) <= maxWidth) {
+                current = candidate
+            } else {
+                if (current.isNotEmpty()) lines.add(current)
+                current = word
+                if (lines.size == maxLines) break
+            }
+        }
+        if (lines.size < maxLines && current.isNotEmpty()) {
+            lines.add(current)
+        }
+        if (lines.size == maxLines && words.joinToString(" ") != lines.joinToString(" ")) {
+            lines[maxLines - 1] = ellipsizeText(lines[maxLines - 1], paint, maxWidth)
+        }
+        return lines
     }
 
     private fun saveDirectoryEntry() {
@@ -392,8 +458,7 @@ $existing").apply()
         if (name.isEmpty()) { Toast.makeText(this, "Enter name", Toast.LENGTH_SHORT).show(); return }
         val entry = "• $name | Ph: $phone | $loc"
         val existing = getPrefs().getString("dir_$cat", "") ?: ""
-        getPrefs().edit().putString("dir_$cat", "$entry
-$existing").apply()
+        getPrefs().edit().putString("dir_$cat", "$entry\n$existing").apply()
         etDirName.text.clear(); etDirPhone.text.clear(); etDirLocation.text.clear()
         loadDirectory()
         Toast.makeText(this, "Saved under $cat", Toast.LENGTH_SHORT).show()
@@ -404,8 +469,7 @@ $existing").apply()
         val query = etDirSearch.text.toString().trim().lowercase(Locale.getDefault())
         val lines = (getPrefs().getString("dir_$cat", "") ?: "").lines().filter { it.isNotBlank() }
         val filtered = if (query.isEmpty()) lines else lines.filter { it.lowercase(Locale.getDefault()).contains(query) }
-        tvDirList.text = if (filtered.isEmpty()) "No $cat entries found." else filtered.joinToString("
-")
+        tvDirList.text = if (filtered.isEmpty()) "No $cat entries found." else filtered.joinToString("\n")
     }
 
     private fun savePlan() {
@@ -416,10 +480,7 @@ $existing").apply()
             SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(Date())
         }
         val existing = getPrefs().getString("saved_plans", "") ?: ""
-        getPrefs().edit().putString("saved_plans", "[$type | $planDate]
-$text
-
-$existing").apply()
+        getPrefs().edit().putString("saved_plans", "[$type | $planDate]\n$text\n\n$existing").apply()
         etDailyPlan.text.clear()
         loadSavedPlans()
         Toast.makeText(this, "$type saved ($planDate)", Toast.LENGTH_SHORT).show()
@@ -435,16 +496,11 @@ $existing").apply()
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
         val filtered = if (isWeekly) logs.take(50) else logs.filter { it.startsWith(today) }
         val header = if (isWeekly) "*Weekly Visit Report*" else "*Daily Visit Report ($today)*"
-        return if (filtered.isEmpty()) "$header
-No visits logged." else "$header
-" + filtered.joinToString("
-")
+        return if (filtered.isEmpty()) "$header\nNo visits logged." else "$header\n" + filtered.joinToString("\n")
     }
 
     private fun loadReportsPreview() {
-        tvReportPreview.text = buildReport(isWeekly = false) + "
-
-" + buildReport(isWeekly = true)
+        tvReportPreview.text = buildReport(isWeekly = false) + "\n\n" + buildReport(isWeekly = true)
     }
 
     private fun shareUriToWhatsApp(uri: Uri, caption: String, waPackage: String) {
